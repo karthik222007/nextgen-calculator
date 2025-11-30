@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultra Futuristic Calculator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap');
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+body {
+  height: 100vh;
+  background: radial-gradient(circle at top left, #0f2027, #203a43, #2c5364);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  perspective: 1000px;
+}
+
+/* floating neon particles background */
+body::before {
+  content: "";
+  position: absolute;
+  width: 250%;
+  height: 250%;
+  background: repeating-radial-gradient(circle, rgba(0,255,255,0.2) 0, transparent 2px);
+  animation: floatDots 30s linear infinite;
+  opacity: 0.1;
+}
+@keyframes floatDots {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.calculator {
+  backdrop-filter: blur(20px);
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 25px;
+  box-shadow: 0 0 50px rgba(0,255,255,0.3);
+  padding: 25px;
+  width: 360px;
+  transition: all 0.4s ease;
+  border: 2px solid rgba(255,255,255,0.2);
+  transform-style: preserve-3d;
+}
+
+.calculator:hover {
+  transform: rotateY(5deg) rotateX(8deg);
+  box-shadow: 0 0 80px rgba(0,255,255,0.6);
+}
+
+.display {
+  position: relative;
+  width: 100%;
+  height: 80px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 15px;
+  margin-bottom: 15px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  color: #00e6e6;
+  font-size: 2.2rem;
+  font-weight: 600;
+  padding: 0 20px;
+  overflow: hidden;
+  box-shadow: inset 0 0 20px rgba(0,255,255,0.4);
+  text-shadow: 0 0 8px #00ffff;
+}
+
+/* glowing pulse layer for result animation */
+.display::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: radial-gradient(circle, rgba(0,255,255,0.8) 0%, transparent 70%);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+button {
+  height: 60px;
+  border: none;
+  border-radius: 15px;
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  font-size: 1.3rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+button::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(0,255,255,0.6), transparent 70%);
+  transform: scale(0);
+  transition: transform 0.3s ease-out;
+  opacity: 0;
+}
+
+button:hover::before {
+  transform: scale(1);
+  opacity: 1;
+}
+
+button:hover {
+  transform: translateY(-3px);
+  background: rgba(0,255,255,0.3);
+  color: #000;
+}
+
+.equal {
+  grid-column: span 2;
+  background: linear-gradient(45deg, #00f2fe, #4facfe);
+  color: #000;
+  font-weight: 700;
+}
+
+.equal:hover {
+  background: linear-gradient(45deg, #4facfe, #00f2fe);
+}
+
+.clear {
+  background: linear-gradient(45deg, #ff416c, #ff4b2b);
+}
+
+.clear:hover {
+  background: linear-gradient(45deg, #ff4b2b, #ff416c);
+}
+
+/* --- Advanced Result Animation --- */
+@keyframes neonWave {
+  0% { text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff; transform: scale(1) rotate(0deg); }
+  25% { text-shadow: 0 0 20px #00e6e6, 0 0 40px #00ffff; transform: scale(1.1) rotate(2deg); }
+  50% { text-shadow: 0 0 30px #00ffff, 0 0 50px #00f2fe; transform: scale(1.25) rotate(-3deg); }
+  75% { text-shadow: 0 0 25px #00ffff, 0 0 40px #4facfe; transform: scale(1.1) rotate(2deg); }
+  100% { text-shadow: 0 0 10px #00ffff; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes pulseRing {
+  0% { width: 0; height: 0; opacity: 0.8; }
+  100% { width: 400px; height: 400px; opacity: 0; }
+}
+
+.animateResult {
+  animation: neonWave 1s ease forwards;
+}
+.pulse {
+  animation: pulseRing 1s ease-out;
+}
+</style>
+</head>
+<body>
+
+<div class="calculator">
+  <div id="display" class="display">0</div>
+  <div class="buttons">
+    <button class="clear" onclick="clearDisplay()">C</button>
+    <button onclick="deleteChar()">DEL</button>
+    <button onclick="appendValue('%')">%</button>
+    <button onclick="appendValue('/')">÷</button>
+
+    <button onclick="appendValue('7')">7</button>
+    <button onclick="appendValue('8')">8</button>
+    <button onclick="appendValue('9')">9</button>
+    <button onclick="appendValue('*')">×</button>
+
+    <button onclick="appendValue('4')">4</button>
+    <button onclick="appendValue('5')">5</button>
+    <button onclick="appendValue('6')">6</button>
+    <button onclick="appendValue('-')">−</button>
+
+    <button onclick="appendValue('1')">1</button>
+    <button onclick="appendValue('2')">2</button>
+    <button onclick="appendValue('3')">3</button>
+    <button onclick="appendValue('+')">+</button>
+
+    <button onclick="appendValue('0')">0</button>
+    <button onclick="appendValue('.')">.</button>
+    <button class="equal" onclick="calculateResult()">=</button>
+  </div>
+</div>
+
+<script>
+const display = document.getElementById('display');
+
+function appendValue(value) {
+  if (display.innerText === "0") display.innerText = value;
+  else display.innerText += value;
+}
+
+function clearDisplay() {
+  display.innerText = "0";
+}
+
+function deleteChar() {
+  display.innerText = display.innerText.slice(0, -1) || "0";
+}
+
+function calculateResult() {
+  try {
+    const result = eval(display.innerText.replace('÷','/').replace('×','*'));
+    // Animate output transition
+    display.innerText = result;
+    display.classList.add('animateResult');
+    display.style.setProperty('--result', result);
+
+    // Add glowing pulse ring animation
+    const pulseRing = document.createElement('div');
+    pulseRing.classList.add('pulse');
+    display.appendChild(pulseRing);
+
+    setTimeout(() => {
+      display.classList.remove('animateResult');
+      pulseRing.remove();
+    }, 1000);
+
+  } catch {
+    display.innerText = "Error";
+    setTimeout(() => display.innerText = "0", 1000);
+  }
+}
+</script>
+
+</body>
+</html>
